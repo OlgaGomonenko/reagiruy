@@ -20,7 +20,7 @@ const NAV: NavItem[] = [
 function Logo() {
   return (
     <NavLink to="/" className="flex items-center gap-2.5">
-      <img src="/mascot/hello-256.webp" alt="" className="h-10 w-10 object-contain" />
+      <img src={`${import.meta.env.BASE_URL}mascot/hello-256.webp`} alt="" className="h-10 w-10 object-contain" />
       <span className="font-display text-xl font-bold text-brand">Реагируй!</span>
     </NavLink>
   )

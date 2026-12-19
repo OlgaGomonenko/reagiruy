@@ -28,7 +28,8 @@ function App() {
   return (
     // reducedMotion="user" — уважаем системную настройку «уменьшить движение»
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
+      {/* basename — подпапка сайта на GitHub Pages; на Netlify это просто «/» */}
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Suspense fallback={<Loading />}>
           <Routes>
             {/* Урок и повторение — на весь экран, без меню */}
