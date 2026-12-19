@@ -42,22 +42,26 @@ export function buildRecord(p: Progress): StudyRecord {
 }
 
 /** Достаёт записи участников из вставленного текста; повторы одного кода — берётся последняя */
-export function parseRecords(text: string): { records: StudyRecord[]; bad: number } {
+export function parseRecords(text: string): { records: StudyRecord[]; bad: { line: number; text: string }[] } {
   const byId = new Map<string, StudyRecord>()
-  let bad = 0
+  const bad: { line: number; text: string }[] = []
   // Каждая запись — объект {...} на отдельной строке; лишний текст вокруг (подписи из чата) пропускаем
-  for (const line of text.split(/\r?\n/)) {
+  text.split(/\r?\n/).forEach((line, index) => {
     const start = line.indexOf('{')
     const end = line.lastIndexOf('}')
-    if (start < 0 || end < start) continue
+    if (start < 0 || end < start) {
+      // Пустые строки пропускаем, остальное без {…} — явно не запись
+      if (line.trim()) bad.push({ line: index + 1, text: line.trim() })
+      return
+    }
     try {
       const r = JSON.parse(line.slice(start, end + 1)) as Partial<StudyRecord>
       if (r.app !== 'reagiruy' || typeof r.id !== 'string') throw new Error('не запись')
       byId.set(r.id, r as StudyRecord)
     } catch {
-      bad++
+      bad.push({ line: index + 1, text: line.trim() })
     }
-  }
+  })
   return { records: [...byId.values()], bad }
 }
 

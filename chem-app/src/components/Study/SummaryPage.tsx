@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Download } from 'lucide-react'
+import { Check, Download, X } from 'lucide-react'
 import { CHAPTERS } from '../../learn/chapters'
 import { downloadText, mean, parseRecords, pct, SURVEY, toCsv } from '../../learn/study'
 import type { StudyRecord } from '../../learn/study'
@@ -10,6 +10,9 @@ const PRE_COLOR = '#6b6880'
 const POST_COLOR = '#0ea5e9'
 
 const fmt = (v: number | null, unit = '') => (v === null ? '—' : `${String(v).replace('.', ',')}${unit}`)
+/** Проценты в сводке — целыми: десятые доли при 10–25 участниках ничего не значат */
+const whole = (v: number | null) => (v === null ? null : Math.round(v))
+const short = (s: string) => (s.length > 60 ? s.slice(0, 60) + '…' : s)
 
 function chapterPct(records: StudyRecord[], kind: 'pre' | 'post', chapterId: string): number | null {
   return mean(
@@ -51,24 +54,57 @@ export default function SummaryPage() {
         </p>
       </div>
 
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={6}
-        placeholder={'{"app":"reagiruy","v":1,"id":"R-…", …}\n{"app":"reagiruy","v":1,"id":"R-…", …}'}
-        className="glass resize-y rounded-3xl p-4 font-mono text-xs outline-none focus:border-lab-violet"
-      />
-      {bad > 0 && <p className="-mt-3 text-sm text-lab-acid">Не удалось прочитать строк: {bad}. Проверь, что строка скопирована целиком.</p>}
+      <div className="glass flex flex-col overflow-hidden rounded-3xl">
+        {/* Одна запись — одна строка без переноса: так сразу видно, сколько строк вставлено */}
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={records.length ? 3 : 6}
+          wrap="off"
+          spellCheck={false}
+          aria-label="Строки участников"
+          placeholder={'{"app":"reagiruy","v":1,"id":"R-…", …}\n{"app":"reagiruy","v":1,"id":"R-…", …}'}
+          className="resize-none bg-transparent p-4 font-mono text-xs leading-relaxed whitespace-pre text-lab-text-muted outline-none"
+        />
+        {(records.length > 0 || bad.length > 0) && (
+          <div className="flex flex-col gap-2 border-t border-white/5 p-4">
+            {records.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="flex items-center gap-1.5 font-bold text-lab-green-light">
+                  <Check size={16} strokeWidth={3} /> Распознано: {records.length}
+                </span>
+                {records.map((r) => (
+                  <span key={r.id} className="rounded-full bg-white/[0.06] px-2.5 py-0.5 font-chem text-xs">
+                    {r.id}
+                    {r.group && <span className="text-lab-text-muted"> · {r.group}</span>}
+                  </span>
+                ))}
+              </div>
+            )}
+            {bad.map((b) => (
+              <p key={b.line} className="flex items-start gap-1.5 text-sm text-lab-acid">
+                <X size={16} strokeWidth={3} className="mt-0.5 shrink-0" />
+                <span>
+                  Строка {b.line} не распознана: «{short(b.text)}». Попроси прислать её заново целиком.
+                </span>
+              </p>
+            ))}
+            <button type="button" onClick={() => setText('')} className="self-start text-xs font-bold text-lab-text-muted hover:text-lab-text">
+              Очистить
+            </button>
+          </div>
+        )}
+      </div>
 
       {records.length > 0 && (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Tile value={String(records.length)} label="участников" />
-            <Tile value={fmt(preMean, '%')} label="входной тест, среднее" />
-            <Tile value={fmt(postMean, '%')} label="итоговый тест, среднее" />
+            <Tile value={fmt(whole(preMean), '%')} label="входной тест, в среднем" />
+            <Tile value={fmt(whole(postMean), '%')} label="итоговый тест, в среднем" />
             <Tile
-              value={gain === null ? '—' : `${gain >= 0 ? '+' : '−'}${fmt(Math.abs(gain))}`}
-              label={`прирост, п. п. (улучшили ${improved} из ${paired.length})`}
+              value={gain === null ? '—' : `${gain >= 0 ? '+' : '−'}${Math.abs(Math.round(gain))} п. п.`}
+              label={`рост результата; улучшили ${improved} из ${paired.length}`}
             />
           </div>
 
@@ -111,7 +147,7 @@ export default function SummaryPage() {
               {SURVEY.map((s, i) => (
                 <div key={s} className="flex items-center justify-between gap-3 text-sm">
                   <span>{s}</span>
-                  <span className="font-bold tabular-nums">{fmt(mean(surveyed.map((r) => r.survey?.answers?.[i] ?? null)))}</span>
+                  <span className="font-bold tabular-nums">{fmt(mean(surveyed.map((r) => r.survey?.answers?.[i] ?? null)))} из 5</span>
                 </div>
               ))}
               {surveyed.some((r) => r.survey?.comment) && (

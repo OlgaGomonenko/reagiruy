@@ -58,6 +58,11 @@
 }
 
 html,
+/* Тёмные системные элементы: полосы прокрутки, поля ввода */
+:root {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   padding: 0;
