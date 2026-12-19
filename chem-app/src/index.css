@@ -1,28 +1,59 @@
 @import 'tailwindcss';
+/* Шрифты лежат в проекте (OFL), поэтому работают офлайн */
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/unbounded';
 
 /* Дизайн-система проекта: тёмная лабораторная эстетика */
 @theme {
-  --color-lab-bg: #0b0a14;
-  --color-lab-surface: #14121f;
-  --color-lab-surface-2: #1c1930;
-  --color-lab-border: #2c2745;
+  --color-lab-bg: #08070f;
+  --color-lab-surface: #12101d;
+  --color-lab-surface-2: #1a1729;
+  --color-lab-border: #2a2540;
 
-  --color-lab-text: #e7e5f0;
-  --color-lab-text-muted: #9b96b3;
+  --color-lab-text: #eeecf6;
+  --color-lab-text-muted: #9d98b5;
 
   --color-lab-violet: #a855f7;
   --color-lab-violet-light: #c084fc;
+  --color-lab-violet-dark: #7e22ce;
   --color-lab-cyan: #22d3ee;
   --color-lab-cyan-light: #67e8f9;
   --color-lab-green: #34d399;
   --color-lab-green-light: #6ee7b7;
+  --color-lab-green-dark: #059669;
+  --color-lab-amber: #fbbf24;
+  --color-lab-flame: #fb923c;
 
   --color-lab-acid: #f87171;
+  --color-lab-acid-dark: #dc2626;
   --color-lab-neutral: #94a3b8;
   --color-lab-base: #60a5fa;
 
-  --font-sans:
-    'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Unbounded Variable', 'Manrope Variable', system-ui, sans-serif;
+
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2s ease-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.45);
+      opacity: 0;
+    }
+  }
 }
 
 html,
@@ -37,12 +68,48 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Мягкие цветные «туманности» на фоне всего приложения */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40rem 30rem at 85% -10%, rgb(168 85 247 / 0.16), transparent 70%),
+    radial-gradient(36rem 28rem at -10% 30%, rgb(34 211 238 / 0.1), transparent 70%),
+    radial-gradient(40rem 30rem at 60% 110%, rgb(52 211 153 / 0.1), transparent 70%);
 }
 
 #root {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+}
+
+/* Стеклянная карточка — основной контейнер интерфейса */
+@utility glass {
+  background: rgb(255 255 255 / 0.035);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Градиентный текст бренда */
+@utility text-brand {
+  background-image: linear-gradient(90deg, var(--color-lab-violet-light), var(--color-lab-cyan), var(--color-lab-green));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Видимый фокус для клавиатуры */
+:focus-visible {
+  outline: 2px solid var(--color-lab-cyan);
+  outline-offset: 2px;
 }
 
 /* Тонкий скроллбар в лабораторном стиле */

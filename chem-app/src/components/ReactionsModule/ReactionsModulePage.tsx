@@ -6,7 +6,7 @@ import ReactionResult from './ReactionResult'
 
 /** Модуль «Химические реакции»: выбор двух веществ, уравнение, анимация эффекта и пояснения */
 export default function ReactionsModulePage() {
-  const { reactions, loading, source } = useReactions()
+  const { reactions } = useReactions()
   const [substanceA, setSubstanceA] = useState('')
   const [substanceB, setSubstanceB] = useState('')
 
@@ -35,24 +35,9 @@ export default function ReactionsModulePage() {
           Выберите два вещества — и узнаете уравнение реакции, увидите анимацию эффекта и прочитаете, где это
           встречается в жизни.
         </p>
-        {source === 'local' && (
-          <span className="w-fit rounded-full border border-lab-border bg-lab-surface px-3 py-1 text-xs text-lab-text-muted">
-            офлайн-данные
-          </span>
-        )}
       </header>
 
-      {loading ? (
-        <div className="flex items-center justify-center gap-3 rounded-2xl border border-lab-border bg-lab-surface py-16 text-lab-text-muted">
-          <motion.span
-            className="h-4 w-4 rounded-full border-2 border-lab-violet border-t-transparent"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
-          />
-          Загружаем базу реакций…
-        </div>
-      ) : (
-        <>
+      <>
           <div className="grid gap-4 sm:grid-cols-2">
             <SubstanceSelect
               id="substance-a"
@@ -86,8 +71,7 @@ export default function ReactionsModulePage() {
                 </motion.div>
               ))}
           </AnimatePresence>
-        </>
-      )}
+      </>
     </div>
   )
 }

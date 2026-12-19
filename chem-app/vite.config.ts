@@ -10,13 +10,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/icon.svg'],
+      includeAssets: ['favicon.svg', 'icons/icon.svg', 'mascot/*.webp'],
       manifest: {
         name: 'Реагируй! — химически возможно',
         short_name: 'Реагируй!',
-        description: 'Интерактивный образовательный проект по химии: pH и индикаторы, химические реакции, таблица Менделеева',
-        theme_color: '#0f0a1e',
-        background_color: '#0f0a1e',
+        description: 'Тренажёр по школьной химии: короткие уроки каждый день, от символов элементов до задач ОГЭ',
+        theme_color: '#08070f',
+        background_color: '#08070f',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -27,18 +27,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json}'],
-        runtimeCaching: [
-          {
-            // Кэшируем ответы Google Sheets API для офлайн-доступа к базе реакций
-            urlPattern: /^https:\/\/sheets\.googleapis\.com\/.*/,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'reactions-sheet-cache',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 7 },
-            },
-          },
-        ],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json}'],
+        // Редкие наборы символов шрифтов браузер скачает сам, если понадобятся; в офлайн-кэш их не кладём
+        globIgnores: ['**/*-vietnamese-*', '**/*-greek-*', '**/*-latin-ext-*'],
       },
     }),
   ],

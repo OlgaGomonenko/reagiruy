@@ -82,3 +82,74 @@ export interface Reaction {
   realLife: string
   videoUrl: string
 }
+
+// ───────────── Обучение: задания, уроки, главы ─────────────
+
+/** Вопрос с выбором одного варианта */
+export interface ChoiceQuestion {
+  kind: 'choice'
+  id: string
+  /** Короткая метка темы над вопросом, например «Символы» */
+  tag: string
+  prompt: string
+  /** Крупная «карточка» в вопросе: символ элемента или формула */
+  display?: string
+  options: string[]
+  correctIndex: number
+  explain: string
+}
+
+/** Вопрос с вводом ответа с клавиатуры */
+export interface InputQuestion {
+  kind: 'input'
+  id: string
+  tag: string
+  prompt: string
+  display?: string
+  placeholder: string
+  /** Допустимые ответы, сравниваются точно (регистр важен: Na, а не NA) */
+  answers: string[]
+  explain: string
+}
+
+/** Сопоставление пар: левый столбец ↔ правый столбец */
+export interface MatchQuestion {
+  kind: 'match'
+  id: string
+  tag: string
+  prompt: string
+  pairs: [string, string][]
+  explain: string
+}
+
+export type Question = ChoiceQuestion | InputQuestion | MatchQuestion
+
+/** Карточка теории перед заданиями урока */
+export interface TheoryCard {
+  title: string
+  /** Абзацы обычного текста; **жирный** выделяется звёздочками */
+  paragraphs: string[]
+  /** Примеры «крупно»: символ — пояснение */
+  examples?: { big: string; caption: string }[]
+}
+
+export interface Lesson {
+  id: string
+  title: string
+  theory: TheoryCard
+  /** Сколько заданий в уроке */
+  size: number
+  /** Генерирует свежий набор заданий при каждом запуске */
+  makeQuestions: (size: number) => Question[]
+}
+
+export interface Chapter {
+  id: string
+  title: string
+  subtitle: string
+  /** Акцент главы: violet | cyan | green | amber | flame */
+  accent: 'violet' | 'cyan' | 'green' | 'amber' | 'flame'
+  lessons: Lesson[]
+  /** true — глава ещё в разработке, показывается замком «скоро» */
+  comingSoon?: boolean
+}
