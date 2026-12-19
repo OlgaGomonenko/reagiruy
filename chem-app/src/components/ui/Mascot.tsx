@@ -29,7 +29,7 @@ export default function Mascot({ mood, className = '', floating = false }: Masco
       sizes="(max-width: 640px) 160px, 256px"
       alt={ALT[mood]}
       draggable={false}
-      className={`select-none drop-shadow-[0_10px_30px_rgba(52,211,153,0.25)] ${floating ? 'animate-float' : ''} ${className}`}
+      className={`object-contain select-none drop-shadow-[0_10px_30px_rgba(52,211,153,0.25)] ${floating ? 'animate-float' : ''} ${className}`}
     />
   )
 }

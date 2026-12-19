@@ -1,7 +1,10 @@
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 
 /** Похожие на формулу фрагменты: Al2(SO4)3, Fe^3+, M(H2SO4), римские II, IV */
 const TOKEN = /((?<![a-zа-яё])(?:\(?[A-Z][a-z]?\d*\)?\d*)+(?:\^\d*[+-])?)/g
+/** Валентность римскими цифрами в скобках */
+const ROMAN = /(\((?:I|II|III|IV|V|VI|VII|VIII)\))/g
 /** Внутри формулы: «^2+» — заряд сверху, цифры после буквы или скобки — индекс снизу */
 const INDEX = /\^(\d*[+-])|(?<=[A-Za-z)])(\d+)/g
 
@@ -31,6 +34,12 @@ function formula(token: string, key: number): ReactNode {
  * Обычный русский текст и числа («№ 26») остаются как есть.
  */
 export default function Chem({ text }: { text: string }) {
-  const parts = text.split(TOKEN)
-  return <>{parts.map((part, i) => (i % 2 === 1 ? formula(part, i) : part))}</>
+  // Сначала откладываем валентность в скобках — (II), (IV): это не символы I и V
+  return (
+    <>
+      {text.split(ROMAN).map((chunk, j) => (
+        <Fragment key={j}>{j % 2 === 1 ? chunk : chunk.split(TOKEN).map((part, i) => (i % 2 === 1 ? formula(part, i) : part))}</Fragment>
+      ))}
+    </>
+  )
 }

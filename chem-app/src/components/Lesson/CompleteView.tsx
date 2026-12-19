@@ -27,7 +27,7 @@ function StatTile({ icon: Icon, label, value, color, delay }: { icon: LucideIcon
       transition={{ delay, type: 'spring', stiffness: 260, damping: 18 }}
       className="glass flex flex-1 flex-col items-center gap-2 rounded-3xl px-2 py-4"
     >
-      <span className="grid h-10 w-10 place-items-center rounded-full" style={{ background: `${color}22`, color }}>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: `${color}22`, color }}>
         <Icon size={20} strokeWidth={2.4} />
       </span>
       <div className="font-display text-xl font-bold" style={{ color }}>

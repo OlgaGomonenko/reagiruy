@@ -90,7 +90,7 @@ export default function StatsRail({ progress }: { progress: Progress }) {
 
       {due > 0 && (
         <Link to="/review" className="glass flex items-center gap-3 rounded-3xl p-4 transition-colors hover:bg-white/5">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lab-acid/15 text-lab-acid">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-lab-acid/15 text-lab-acid">
             <Brain size={22} />
           </span>
           <div className="text-sm">

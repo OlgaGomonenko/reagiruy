@@ -47,7 +47,7 @@ export interface Acid extends Item {
 export const ACIDS: Acid[] = [
   { formula: 'HCl', name: 'соляная', residue: 'Cl^-', basicity: 1, oxygen: false },
   { formula: 'HBr', name: 'бромоводородная', residue: 'Br^-', basicity: 1, oxygen: false },
-  { formula: 'HI', name: 'иодоводородная', residue: 'I^-', basicity: 1, oxygen: false },
+  { formula: 'HI', name: 'йодоводородная', residue: 'I^-', basicity: 1, oxygen: false },
   { formula: 'HF', name: 'фтороводородная', residue: 'F^-', basicity: 1, oxygen: false },
   { formula: 'H2S', name: 'сероводородная', residue: 'S^2-', basicity: 2, oxygen: false },
   { formula: 'HNO3', name: 'азотная', residue: 'NO3^-', basicity: 1, oxygen: true },

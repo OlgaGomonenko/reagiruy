@@ -34,9 +34,9 @@ export default function PathPage() {
         className="glass relative flex items-center gap-4 overflow-hidden rounded-[2rem] p-5 sm:gap-6 sm:p-6"
       >
         <div className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-lab-violet/25 blur-3xl" />
-        <Mascot mood="hello" floating className="relative h-32 w-32 shrink-0 sm:h-40 sm:w-40" />
-        <div className="relative flex flex-col items-start gap-3">
-          <h1 className="font-display text-xl leading-tight font-bold sm:text-2xl">
+        <Mascot mood="hello" floating className="relative h-24 w-24 shrink-0 sm:h-40 sm:w-40" />
+        <div className="relative flex min-w-0 flex-1 flex-col items-start gap-3">
+          <h1 className="font-display text-lg leading-tight font-bold sm:text-2xl">
             {isNew ? (
               <>
                 Привет! Я <span className="text-brand">Пробирчикус</span>

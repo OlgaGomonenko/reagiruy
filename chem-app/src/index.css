@@ -58,6 +58,14 @@
 }
 
 html,
+/* Длинное слово в узкой колонке переносится, а не обрезается */
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
 /* Тёмные системные элементы: полосы прокрутки, поля ввода */
 :root {
   color-scheme: dark;
@@ -110,6 +118,13 @@ body::before {
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+
+  /* Индексы и заряды — сплошным цветом: часть мобильных браузеров не закрашивает их градиентом, и они пропадают */
+  & sub,
+  & sup {
+    color: var(--color-lab-cyan-light);
+    -webkit-text-fill-color: var(--color-lab-cyan-light);
+  }
 }
 
 /* Шрифт формул: Atkinson Hyperlegible различает l, I и 1 — Al и Cl не спутать с AI и CI */

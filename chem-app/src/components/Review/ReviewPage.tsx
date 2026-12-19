@@ -45,7 +45,7 @@ export default function ReviewPage() {
 
       <section className="grid gap-3 sm:grid-cols-2">
         <div className="glass flex items-center gap-3 rounded-3xl p-4">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lab-violet/15 text-lab-violet-light">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-lab-violet/15 text-lab-violet-light">
             <CalendarClock size={22} />
           </span>
           <div className="text-sm">
@@ -56,7 +56,7 @@ export default function ReviewPage() {
           </div>
         </div>
         <div className="glass flex items-center gap-3 rounded-3xl p-4">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lab-green/15 text-lab-green">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-lab-green/15 text-lab-green">
             <Sparkles size={22} />
           </span>
           <div className="text-sm">
