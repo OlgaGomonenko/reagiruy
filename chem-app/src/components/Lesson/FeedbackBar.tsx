@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, X } from 'lucide-react'
 import Button from '../ui/Button'
+import Mascot from '../ui/Mascot'
+import Chem from '../ui/Chem'
 
 export interface Feedback {
   correct: boolean
@@ -16,41 +17,42 @@ interface FeedbackBarProps {
   onAction: () => void
 }
 
-/** Нижняя панель урока: кнопка «Проверить», после проверки — цветной разбор ответа */
+/** Нижняя зона урока: кнопка «Проверить», после проверки — карточка-разбор от Пробирчикуса */
 export default function FeedbackBar({ feedback, actionLabel, actionDisabled, onAction }: FeedbackBarProps) {
-  const tone = feedback ? (feedback.correct ? 'bg-[#0b2a20] border-lab-green/30' : 'bg-[#2c0f13] border-lab-acid/30') : 'border-white/5 bg-lab-bg/80'
-
   return (
-    <div className={`fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur-xl transition-colors duration-200 ${tone}`}>
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:px-6 sm:py-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-lab-bg via-lab-bg/90 to-transparent pt-10">
+      <div className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-3 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-6">
         <AnimatePresence mode="wait">
           {feedback && (
             <motion.div
-              key={feedback.title}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex flex-1 items-start gap-3"
+              key={feedback.title + feedback.text}
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               role="status"
               aria-live="polite"
+              className={`relative flex items-center gap-3 overflow-hidden rounded-3xl border p-3 pr-4 backdrop-blur-xl ${
+                feedback.correct
+                  ? 'border-lab-green/40 bg-[#0a241c]/90 shadow-[0_0_40px_-12px_var(--color-lab-green)]'
+                  : 'border-lab-acid/40 bg-[#2a0e12]/90 shadow-[0_0_40px_-12px_var(--color-lab-acid)]'
+              }`}
             >
-              <span
-                className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${feedback.correct ? 'bg-lab-green text-[#03231a]' : 'bg-lab-acid text-[#2a0606]'}`}
-              >
-                {feedback.correct ? <Check size={26} strokeWidth={3.5} /> : <X size={26} strokeWidth={3.5} />}
-              </span>
-              <div>
-                <div className={`font-display text-lg font-bold ${feedback.correct ? 'text-lab-green-light' : 'text-lab-acid'}`}>{feedback.title}</div>
-                <p className={`text-sm ${feedback.correct ? 'text-lab-green-light/80' : 'text-lab-acid/85'}`}>{feedback.text}</p>
+              <Mascot mood={feedback.correct ? 'hello' : 'doubt'} className="h-16 w-16 shrink-0" />
+              <div className="min-w-0">
+                <div className={`font-display text-base font-bold ${feedback.correct ? 'text-lab-green-light' : 'text-lab-acid'}`}>{feedback.title}</div>
+                <p className={`text-sm leading-snug ${feedback.correct ? 'text-lab-green-light/80' : 'text-[#fecaca]'}`}>
+                  <Chem text={feedback.text} />
+                </p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-        {!feedback && <div className="hidden flex-1 sm:block" />}
         <Button
           variant={feedback ? (feedback.correct ? 'primary' : 'danger') : 'primary'}
           disabled={!feedback && actionDisabled}
           onClick={onAction}
-          className="sm:min-w-44"
+          block
+          className="sm:ml-auto sm:w-56"
         >
           {feedback ? 'Дальше' : actionLabel}
         </Button>

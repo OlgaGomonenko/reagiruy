@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import type { ChoiceQuestion } from '../../types'
 import DisplayTile from './DisplayTile'
+import Chem from '../ui/Chem'
 
 interface ChoiceViewProps {
   question: ChoiceQuestion
@@ -40,7 +41,7 @@ export default function ChoiceView({ question, selected, checked, onSelect }: Ch
               <kbd className="hidden h-7 w-7 shrink-0 place-items-center rounded-lg border border-current/30 font-sans text-xs opacity-70 sm:grid">
                 {i + 1}
               </kbd>
-              {option}
+              <Chem text={option} />
             </motion.button>
           )
         })}

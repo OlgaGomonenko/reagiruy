@@ -29,6 +29,7 @@ export default function InputView({ question, value, checked, correct, onChange 
         readOnly={checked}
         onChange={(e) => onChange(e.target.value)}
         placeholder={question.placeholder}
+        inputMode={question.numeric ? 'decimal' : 'text'}
         autoComplete="off"
         autoCapitalize="off"
         autoCorrect="off"

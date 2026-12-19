@@ -8,11 +8,16 @@ import { pick } from '../../learn/random'
 import ChoiceView from './ChoiceView'
 import InputView from './InputView'
 import MatchView from './MatchView'
+import FormulaView from './FormulaView'
+import BalanceView from './BalanceView'
+import { assemble } from '../../learn/generators/formulas'
+import { equationText, gcdAll, isBalanced } from '../../learn/chem'
 import TheoryView from './TheoryView'
 import FeedbackBar from './FeedbackBar'
 import type { Feedback } from './FeedbackBar'
 import CompleteView from './CompleteView'
 import ExitDialog from './ExitDialog'
+import Chem from '../ui/Chem'
 
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Химически точно!', 'В точку!']
 
@@ -40,6 +45,9 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
   const [startedAt] = useState(() => Date.now())
   const [selected, setSelected] = useState<number | null>(null)
   const [input, setInput] = useState('')
+  // Индексы и коэффициенты; null — ещё не трогали, значит все единицы
+  const [counts, setCounts] = useState<[number, number] | null>(null)
+  const [coefs, setCoefs] = useState<number[] | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [confirmExit, setConfirmExit] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
@@ -51,6 +59,8 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
     },
   })
   const q = session.current
+  const curCounts: [number, number] = counts ?? [1, 1]
+  const curCoefs = coefs ?? (q?.kind === 'balance' ? Array<number>(q.left.length + q.right.length).fill(1) : [])
 
   function showResult(correct: boolean, wrongText: string, explain: string, title?: string) {
     if (!correct) navigator.vibrate?.(80)
@@ -68,9 +78,21 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
       const correct = selected === q.correctIndex
       showResult(correct, `Правильный ответ: ${q.options[q.correctIndex]}.`, q.explain)
     } else if (q.kind === 'input' && input.trim()) {
-      const { correct, nearMiss } = checkInput(input, q.answers)
+      const { correct, nearMiss } = checkInput(input, q.answers, q.numeric)
       if (nearMiss) showResult(false, `Проверь заглавные и строчные буквы. Правильно: ${q.answers[0]}.`, '', 'Почти!')
       else showResult(correct, `Правильный ответ: ${q.answers[0]}.`, q.explain)
+    } else if (q.kind === 'formula') {
+      const [a, b] = curCounts
+      const [x, y] = q.answer
+      const right = assemble(q.parts, q.answer)
+      if (a === x && b === y) showResult(true, '', q.explain)
+      else if (a * y === b * x) showResult(false, `Индексы нужно сократить: ${right}.`, '', 'Почти!')
+      else showResult(false, `Правильно: ${right}.`, q.explain)
+    } else if (q.kind === 'balance') {
+      const balanced = isBalanced(q.left, q.right, curCoefs)
+      if (balanced && gcdAll(curCoefs) === 1) showResult(true, '', q.explain)
+      else if (balanced) showResult(false, `Атомы сходятся, но коэффициенты можно сократить: ${equationText(q.left, q.right, q.answer)}.`, '', 'Почти!')
+      else showResult(false, 'Атомы слева и справа не сходятся. Правильно:', q.explain)
     }
   }
 
@@ -86,10 +108,18 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
     setFeedback(null)
     setSelected(null)
     setInput('')
+    setCounts(null)
+    setCoefs(null)
     session.next()
   }
 
-  const canCheck = q ? (q.kind === 'choice' ? selected !== null : q.kind === 'input' ? input.trim().length > 0 : false) : false
+  const canCheck = q
+    ? q.kind === 'choice'
+      ? selected !== null
+      : q.kind === 'input'
+        ? input.trim().length > 0
+        : q.kind === 'formula' || q.kind === 'balance'
+    : false
 
   function primaryAction() {
     if (phase === 'theory') setPhase('quiz')
@@ -141,15 +171,29 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
         >
           <X size={26} />
         </button>
-        <div className="h-4 flex-1 overflow-hidden rounded-full bg-white/8" role="progressbar" aria-valuenow={Math.round(progressRatio * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <motion.div
-            className="relative h-full rounded-full bg-gradient-to-r from-lab-green to-lab-cyan"
-            animate={{ width: `${Math.max(progressRatio * 100, 3)}%` }}
-            transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-          >
-            <span className="absolute inset-x-2 top-1 h-1 rounded-full bg-white/35" />
-          </motion.div>
+        {/* Прогресс урока — «ячейки»: по одной на задание, заполняются при верном ответе */}
+        <div
+          className="flex flex-1 gap-1.5"
+          role="progressbar"
+          aria-valuenow={Math.round(progressRatio * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          {Array.from({ length: session.total }, (_, i) => (
+            <span key={i} className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-white/8">
+              <motion.span
+                className="absolute inset-0 rounded-full bg-gradient-to-r from-lab-green to-lab-cyan shadow-[0_0_12px_var(--color-lab-green)]"
+                initial={false}
+                animate={{ scaleX: phase !== 'theory' && i < session.solved ? 1 : 0 }}
+                style={{ originX: 0 }}
+                transition={{ type: 'spring', stiffness: 200, damping: 24 }}
+              />
+            </span>
+          ))}
         </div>
+        <span className="w-10 text-right text-sm font-bold text-lab-text-muted tabular-nums">
+          {phase === 'theory' ? 0 : session.solved}/{session.total}
+        </span>
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-48 sm:px-6">
@@ -171,13 +215,19 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
                 <span className="w-fit rounded-full bg-lab-violet/15 px-3 py-1 text-xs font-extrabold tracking-widest text-lab-violet-light uppercase">
                   {q.tag}
                 </span>
-                <h1 className="font-display text-xl leading-snug font-bold sm:text-2xl">{q.prompt}</h1>
+                <h1 className="font-display text-xl leading-snug font-bold sm:text-2xl">
+                  <Chem text={q.prompt} />
+                </h1>
               </div>
 
               {q.kind === 'choice' && <ChoiceView question={q} selected={selected} checked={Boolean(feedback)} onSelect={setSelected} />}
               {q.kind === 'input' && (
                 <InputView question={q} value={input} checked={Boolean(feedback)} correct={feedback?.correct ?? null} onChange={setInput} />
               )}
+              {q.kind === 'formula' && (
+                <FormulaView question={q} counts={curCounts} checked={Boolean(feedback)} correct={feedback?.correct ?? null} onChange={setCounts} />
+              )}
+              {q.kind === 'balance' && <BalanceView question={q} coefs={curCoefs} checked={Boolean(feedback)} onChange={setCoefs} />}
               {q.kind === 'match' && (
                 <MatchView
                   question={q}

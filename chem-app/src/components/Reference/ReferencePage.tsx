@@ -52,7 +52,7 @@ export default function ReferencePage() {
           </a>{' '}
           (CC BY-SA 3.0). Описания элементов — по материалам Википедии (CC BY-SA).
         </p>
-        <p>Шрифты Manrope и Unbounded — SIL Open Font License. Иконки — Lucide (ISC).</p>
+        <p>Шрифты Manrope, Unbounded и Atkinson Hyperlegible — SIL Open Font License. Иконки — Lucide (ISC).</p>
         <p>Персонаж Пробирчикус — авторский рисунок проекта.</p>
       </section>
     </div>

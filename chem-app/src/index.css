@@ -2,6 +2,7 @@
 /* Шрифты лежат в проекте (OFL), поэтому работают офлайн */
 @import '@fontsource-variable/manrope';
 @import '@fontsource-variable/unbounded';
+@import '@fontsource/atkinson-hyperlegible/latin-700.css';
 
 /* Дизайн-система проекта: тёмная лабораторная эстетика */
 @theme {
@@ -104,6 +105,19 @@ body::before {
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+}
+
+/* Шрифт формул: Atkinson Hyperlegible различает l, I и 1 — Al и Cl не спутать с AI и CI */
+.font-chem {
+  font-family: 'Atkinson Hyperlegible', 'Manrope Variable', sans-serif;
+  font-weight: 700;
+}
+
+/* Индексы в химических формулах не раздвигают строки */
+sub,
+sup {
+  font-size: 0.68em;
+  line-height: 0;
 }
 
 /* Видимый фокус для клавиатуры */

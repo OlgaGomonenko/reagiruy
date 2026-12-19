@@ -2,6 +2,8 @@
 import type { Chapter } from '../types'
 import { collectUnique } from './random'
 import * as g from './generators/elements'
+import * as f from './generators/formulas'
+import * as r from './generators/reactions'
 
 const chapter1: Chapter = {
   id: 'elements',
@@ -11,6 +13,7 @@ const chapter1: Chapter = {
   lessons: [
     {
       id: 'basic-symbols',
+      code: 'H',
       title: 'Первые символы',
       size: 8,
       theory: {
@@ -33,6 +36,7 @@ const chapter1: Chapter = {
     },
     {
       id: 'latin',
+      code: 'Fe',
       title: 'Символы и латынь',
       size: 8,
       theory: {
@@ -55,6 +59,7 @@ const chapter1: Chapter = {
     },
     {
       id: 'atomic-number',
+      code: 'Z',
       title: 'Порядковый номер',
       size: 8,
       theory: {
@@ -77,6 +82,7 @@ const chapter1: Chapter = {
     },
     {
       id: 'atomic-mass',
+      code: 'Ar',
       title: 'Атомная масса',
       size: 8,
       theory: {
@@ -95,6 +101,7 @@ const chapter1: Chapter = {
     },
     {
       id: 'periods-families',
+      code: 'Cl',
       title: 'Периоды и семейства',
       size: 8,
       theory: {
@@ -110,16 +117,178 @@ const chapter1: Chapter = {
   ],
 }
 
+const chapter2: Chapter = {
+  id: 'formulas',
+  title: 'Валентность и формулы',
+  subtitle: 'Формулы по валентности, соли, молярная масса',
+  accent: 'cyan',
+  lessons: [
+    {
+      id: 'valence',
+      code: 'II',
+      title: 'Валентность',
+      size: 8,
+      theory: {
+        title: 'Что такое валентность',
+        paragraphs: [
+          '**Валентность** — способность атома образовывать определённое число химических связей. Её записывают римскими цифрами.',
+          'Постоянная валентность: **H — I**, **O — II**, Na и K — I, Mg, Ca, Zn — II, Al — III. У многих элементов она переменная: Fe — II или III, S — II, IV или VI.',
+          'В соединении из двух элементов единиц валентности у них поровну. В Fe2O3: 3 · II = 6, значит у двух атомов железа по 6 : 2 = III.',
+        ],
+        examples: [
+          { big: 'H2O', caption: 'H — I, O — II' },
+          { big: 'CO2', caption: 'C — IV' },
+          { big: 'Fe2O3', caption: 'Fe — III' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => f.valenceOf(), () => f.valenceOf(), () => f.formulaByName()], n),
+    },
+    {
+      id: 'build-by-valence',
+      code: 'P2O5',
+      title: 'Собери формулу',
+      size: 8,
+      theory: {
+        title: 'Формула по валентности',
+        paragraphs: [
+          'Чтобы составить формулу, запиши символы и их валентности.',
+          'Найди **наименьшее общее кратное** (НОК) валентностей. Раздели НОК на валентность каждого элемента — получатся **индексы**.',
+          'Пример: P(V) и O(II). НОК = 10, у фосфора 10 : 5 = 2, у кислорода 10 : 2 = 5. Формула — P2O5.',
+        ],
+        examples: [
+          { big: 'Al2O3', caption: 'НОК(III, II) = 6' },
+          { big: 'P2O5', caption: 'НОК(V, II) = 10' },
+          { big: 'CaCl2', caption: 'НОК(II, I) = 2' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => f.buildFormulaByValence(), () => f.buildFormulaByValence(), () => f.formulaByName()], n),
+    },
+    {
+      id: 'salts',
+      code: 'SO4',
+      title: 'Формулы солей',
+      size: 8,
+      theory: {
+        title: 'Соли и гидроксиды из ионов',
+        paragraphs: [
+          'Соли и гидроксиды состоят из **ионов**: положительных (Na^+, Ca^2+, Al^3+) и отрицательных (Cl^-, SO4^2-, PO4^3-, OH^-).',
+          'Вещество в целом **электронейтрально**: сумма зарядов равна нулю. Индексы находят так же, через НОК зарядов.',
+          'Если сложный ион повторяется больше одного раза, его берут **в скобки**: Al2(SO4)3, Ca(OH)2.',
+        ],
+        examples: [
+          { big: 'NaCl', caption: 'хлорид натрия' },
+          { big: 'Ca(OH)2', caption: 'гидроксид кальция' },
+          { big: 'Al2(SO4)3', caption: 'сульфат алюминия' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => f.buildSalt()], n),
+    },
+    {
+      id: 'molar-mass',
+      code: 'M',
+      title: 'Молярная масса',
+      size: 8,
+      theory: {
+        title: 'Молярная масса',
+        paragraphs: [
+          '**Молярная масса** M — масса одного моля вещества. Единица — **г/моль**.',
+          'Численно она равна сумме относительных атомных масс всех атомов в формуле. Индекс показывает, сколько раз сложить массу атома.',
+          'M(H2SO4) = 2 · 1 + 32 + 4 · 16 = 98 г/моль.',
+        ],
+        examples: [
+          { big: 'H2O', caption: '18 г/моль' },
+          { big: 'CO2', caption: '44 г/моль' },
+          { big: 'NaCl', caption: '58,5 г/моль' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => f.molarMassInput(), () => f.molarMassChoice()], n),
+    },
+    {
+      id: 'mass-fraction',
+      code: 'ω',
+      title: 'Массовая доля',
+      size: 6,
+      theory: {
+        title: 'Массовая доля элемента',
+        paragraphs: [
+          '**Массовая доля** ω показывает, какая часть массы вещества приходится на элемент.',
+          'ω(Э) = n · Ar(Э) : M(вещества) · 100%, где n — число атомов элемента в формуле.',
+          'Пример: ω(O) в H2O = 16 : 18 · 100% ≈ 88,9%.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => f.massFractionChoice()], n),
+    },
+  ],
+}
+
+const chapter3: Chapter = {
+  id: 'reactions',
+  title: 'Уравнения реакций',
+  subtitle: 'Коэффициенты и типы реакций',
+  accent: 'amber',
+  lessons: [
+    {
+      id: 'coefficients',
+      code: '2H2',
+      title: 'Коэффициенты',
+      size: 6,
+      theory: {
+        title: 'Закон сохранения массы',
+        paragraphs: [
+          'В реакции атомы не исчезают и не появляются — они только перегруппировываются. Это **закон сохранения массы веществ** (М. В. Ломоносов, А. Лавуазье).',
+          'Поэтому атомов каждого элемента слева и справа должно быть поровну. Уравнивают **коэффициентами** — числами перед формулами. Коэффициент умножает все атомы в формуле.',
+          '**Индексы менять нельзя**: H2O2 — это уже другое вещество, а не вода.',
+        ],
+        examples: [
+          { big: '2H2', caption: '4 атома H' },
+          { big: 'O2', caption: '2 атома O' },
+          { big: '2H2O', caption: '4 H и 2 O' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => r.balanceEasy(), () => r.balanceEasy(), () => r.coefficientOf()], n),
+    },
+    {
+      id: 'coefficients-hard',
+      code: '4Al',
+      title: 'Коэффициенты посложнее',
+      size: 6,
+      theory: {
+        title: 'Как уравнивать сложные реакции',
+        paragraphs: [
+          'Начинай с элемента, которого больше всего атомов, или с того, что встречается в одном веществе с каждой стороны.',
+          'Кислород и водород обычно уравнивают **в последнюю очередь**.',
+          'Если получилось нечётное число атомов там, где нужно чётное, удвой коэффициенты: 4Al + 3O2 → 2Al2O3.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => r.balanceHard(), () => r.balanceHard(), () => r.coefficientOf()], n),
+    },
+    {
+      id: 'reaction-types',
+      code: 'AB',
+      title: 'Типы реакций',
+      size: 8,
+      theory: {
+        title: 'Четыре типа реакций',
+        paragraphs: [
+          '**Соединения**: из нескольких веществ — одно. A + B → AB.',
+          '**Разложения**: из одного вещества — несколько. AB → A + B.',
+          '**Замещения**: простое вещество замещает атомы в сложном. A + BC → AC + B.',
+          '**Обмена**: два сложных вещества обмениваются частями. AB + CD → AD + CB.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => r.reactionType()], n),
+    },
+  ],
+}
+
 /** Следующие главы плана: показываются на карте, но пока закрыты */
 const upcoming: Chapter[] = [
-  { id: 'valence', title: 'Валентность и формулы', subtitle: 'Собери формулу по валентности', accent: 'cyan', lessons: [], comingSoon: true },
   { id: 'classes', title: 'Классы веществ', subtitle: 'Оксиды, кислоты, основания, соли', accent: 'green', lessons: [], comingSoon: true },
-  { id: 'reactions', title: 'Реакции', subtitle: 'Типы, признаки, коэффициенты', accent: 'amber', lessons: [], comingSoon: true },
   { id: 'solutions', title: 'Растворы и pH', subtitle: 'Среда раствора и индикаторы', accent: 'cyan', lessons: [], comingSoon: true },
   { id: 'organic', title: 'Органическая химия', subtitle: 'Углеводороды и функциональные группы', accent: 'flame', lessons: [], comingSoon: true },
 ]
 
-export const CHAPTERS: Chapter[] = [chapter1, ...upcoming]
+export const CHAPTERS: Chapter[] = [chapter1, chapter2, chapter3, ...upcoming]
 
 export function findLesson(chapterId: string, lessonId: string) {
   const chapter = CHAPTERS.find((c) => c.id === chapterId)

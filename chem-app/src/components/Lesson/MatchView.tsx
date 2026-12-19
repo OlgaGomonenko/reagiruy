@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import type { MatchQuestion } from '../../types'
 import { shuffle } from '../../learn/random'
+import Chem from '../ui/Chem'
 
 interface MatchViewProps {
   question: MatchQuestion
@@ -63,7 +64,7 @@ export default function MatchView({ question, onDone }: MatchViewProps) {
               onClick={() => setPickLeft(l)}
               className={`text-xl font-extrabold ${tile(pickLeft === l, done, wrong?.[0] === l)}`}
             >
-              {l}
+              <Chem text={l} />
             </motion.button>
           )
         })}
@@ -80,7 +81,7 @@ export default function MatchView({ question, onDone }: MatchViewProps) {
               onClick={() => chooseRight(r)}
               className={`disabled:cursor-default ${tile(false, done, wrong?.[1] === r)}`}
             >
-              {r}
+              <Chem text={r} />
             </motion.button>
           )
         })}

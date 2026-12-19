@@ -1,3 +1,5 @@
+import Chem from '../ui/Chem'
+
 /** Текст с выделением **жирным**. Строится из React-узлов, без вставки HTML */
 export default function RichText({ text }: { text: string }) {
   const parts = text.split('**')
@@ -6,10 +8,12 @@ export default function RichText({ text }: { text: string }) {
       {parts.map((part, i) =>
         i % 2 === 1 ? (
           <strong key={i} className="font-bold text-lab-text">
-            {part}
+            <Chem text={part} />
           </strong>
         ) : (
-          <span key={i}>{part}</span>
+          <span key={i}>
+            <Chem text={part} />
+          </span>
         ),
       )}
     </>

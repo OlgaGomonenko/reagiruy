@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import type { TheoryCard } from '../../types'
 import Mascot from '../ui/Mascot'
 import RichText from './RichText'
+import Chem from '../ui/Chem'
 
 /** Короткая теория перед заданиями: Пробирчикус «объясняет» */
 export default function TheoryView({ theory }: { theory: TheoryCard }) {
@@ -29,7 +30,9 @@ export default function TheoryView({ theory }: { theory: TheoryCard }) {
           <div className="grid grid-cols-3 gap-3 pt-2">
             {theory.examples.map((ex) => (
               <div key={ex.big} className="flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.03] px-2 py-4 text-center">
-                <span className="font-sans text-3xl font-extrabold text-brand">{ex.big}</span>
+                <span className="font-sans text-3xl font-extrabold text-brand">
+                  <Chem text={ex.big} />
+                </span>
                 <span className="text-xs text-lab-text-muted">{ex.caption}</span>
               </div>
             ))}

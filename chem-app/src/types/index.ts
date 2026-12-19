@@ -109,6 +109,8 @@ export interface InputQuestion {
   placeholder: string
   /** Допустимые ответы, сравниваются точно (регистр важен: Na, а не NA) */
   answers: string[]
+  /** Числовой ответ: 58,5 = 58.5, единицы измерения после числа не мешают */
+  numeric?: boolean
   explain: string
 }
 
@@ -122,7 +124,40 @@ export interface MatchQuestion {
   explain: string
 }
 
-export type Question = ChoiceQuestion | InputQuestion | MatchQuestion
+/** Часть формулы: элемент или ион с подписью валентности (III) или заряда (2-) */
+export interface FormulaPart {
+  text: string
+  /** Сложный ион (SO4, NH4): при индексе больше 1 берётся в скобки */
+  poly?: boolean
+  valence?: string
+  charge?: string
+}
+
+/** Собери формулу: ученик подбирает индексы кнопками − и + */
+export interface FormulaQuestion {
+  kind: 'formula'
+  id: string
+  tag: string
+  prompt: string
+  parts: [FormulaPart, FormulaPart]
+  answer: [number, number]
+  explain: string
+}
+
+/** Расставь коэффициенты в уравнении реакции */
+export interface BalanceQuestion {
+  kind: 'balance'
+  id: string
+  tag: string
+  prompt: string
+  left: string[]
+  right: string[]
+  /** Наименьшие целые коэффициенты: сначала левая часть, потом правая */
+  answer: number[]
+  explain: string
+}
+
+export type Question = ChoiceQuestion | InputQuestion | MatchQuestion | FormulaQuestion | BalanceQuestion
 
 /** Карточка теории перед заданиями урока */
 export interface TheoryCard {
@@ -136,6 +171,8 @@ export interface TheoryCard {
 export interface Lesson {
   id: string
   title: string
+  /** «Символ» урока на клетке карты, как у элемента: H, Fe, Z… */
+  code: string
   theory: TheoryCard
   /** Сколько заданий в уроке */
   size: number

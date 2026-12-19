@@ -12,7 +12,13 @@ export function reshuffle(q: Question): Question {
 }
 
 /** Проверка введённого ответа: точное совпадение; «почти» — если ошибка только в регистре букв */
-export function checkInput(value: string, answers: string[]): { correct: boolean; nearMiss: boolean } {
+export function checkInput(value: string, answers: string[], numeric = false): { correct: boolean; nearMiss: boolean } {
+  if (numeric) {
+    // «58,5», «58.5» и «58,5 г/моль» — один и тот же ответ
+    const num = (x: string) => Number((/-?\d+(?:[.,]\d+)?/.exec(x)?.[0] ?? 'NaN').replace(',', '.'))
+    const v = num(value)
+    return { correct: answers.some((a) => num(a) === v), nearMiss: false }
+  }
   const v = value.trim().replace(/\s+/g, ' ')
   if (answers.includes(v)) return { correct: true, nearMiss: false }
   const lower = v.toLowerCase()
