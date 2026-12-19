@@ -3,15 +3,17 @@ import { motion } from 'framer-motion'
 interface FlaskProps {
   liquidColor: string
   colorLabel: string
+  /** Компактная колба для заданий урока */
+  compact?: boolean
 }
 
 /** Анимированная колба с жидкостью, цвет которой плавно меняется при смене вещества/индикатора */
-export default function Flask({ liquidColor, colorLabel }: FlaskProps) {
+export default function Flask({ liquidColor, colorLabel, compact = false }: FlaskProps) {
   return (
     <div className="flex flex-col items-center gap-3">
       <svg
         viewBox="0 0 200 240"
-        className="h-56 w-44 sm:h-64 sm:w-52"
+        className={compact ? 'h-36 w-28 sm:h-44 sm:w-36' : 'h-56 w-44 sm:h-64 sm:w-52'}
         role="img"
         aria-label={`Колба с раствором ${colorLabel} цвета`}
       >

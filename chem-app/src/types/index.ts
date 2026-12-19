@@ -94,6 +94,8 @@ export interface ChoiceQuestion {
   prompt: string
   /** Крупная «карточка» в вопросе: символ элемента или формула */
   display?: string
+  /** Колба с раствором: цвет жидкости и его название (задания с индикаторами) */
+  flask?: { color: string; label: string }
   options: string[]
   correctIndex: number
   explain: string

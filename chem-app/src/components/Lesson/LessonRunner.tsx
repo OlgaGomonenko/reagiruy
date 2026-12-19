@@ -18,6 +18,7 @@ import type { Feedback } from './FeedbackBar'
 import CompleteView from './CompleteView'
 import ExitDialog from './ExitDialog'
 import Chem from '../ui/Chem'
+import Flask from '../PhModule/Flask'
 
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Химически точно!', 'В точку!']
 
@@ -220,6 +221,11 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
                 </h1>
               </div>
 
+              {q.kind === 'choice' && q.flask && (
+                <div className="-my-2 flex justify-center">
+                  <Flask compact liquidColor={q.flask.color} colorLabel={q.flask.label} />
+                </div>
+              )}
               {q.kind === 'choice' && <ChoiceView question={q} selected={selected} checked={Boolean(feedback)} onSelect={setSelected} />}
               {q.kind === 'input' && (
                 <InputView question={q} value={input} checked={Boolean(feedback)} correct={feedback?.correct ?? null} onChange={setInput} />

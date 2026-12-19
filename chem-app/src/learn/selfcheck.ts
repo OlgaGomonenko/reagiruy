@@ -4,6 +4,8 @@
 import { gcdAll, isBalanced, parseFormula, sideCounts } from './chem'
 import { BINARY, SALTS, assemble, saltParts, CALC_SUBSTANCES } from './generators/formulas'
 import { EQUATIONS } from './generators/reactions'
+import { ACIDS, ACID_OXIDES, BASES, BASIC_OXIDES } from './generators/classes'
+import { ALKANES, COMBUSTION, ORGANIC } from './generators/organic'
 import { CHAPTERS } from './chapters'
 
 export function runSelfCheck(): string[] {
@@ -38,8 +40,34 @@ export function runSelfCheck(): string[] {
     }
   }
 
-  // Уравнения: сбалансированы и коэффициенты наименьшие
-  for (const e of EQUATIONS) {
+  // Классы веществ: формулы разбираются и состав соответствует классу
+  for (const x of [...BASIC_OXIDES, ...ACID_OXIDES]) {
+    const c = parseFormula(x.formula)
+    if (Object.keys(c).length !== 2 || !c.O) problems.push(`${x.formula}: не оксид`)
+  }
+  for (const a of ACIDS) {
+    const c = parseFormula(a.formula)
+    if (c.H !== a.basicity) problems.push(`${a.formula}: основность ${a.basicity}, а атомов H ${c.H}`)
+    if (Boolean(c.O) !== a.oxygen) problems.push(`${a.formula}: признак кислорода`)
+    if (!a.residue.endsWith(`^${a.basicity > 1 ? a.basicity : ''}-`)) problems.push(`${a.formula}: заряд остатка ${a.residue}`)
+  }
+  for (const b of BASES) if (!b.formula.includes('OH')) problems.push(`${b.formula}: нет OH`)
+
+  // Органика: алканы по формуле CnH2n+2, все формулы разбираются
+  for (const a of ALKANES) {
+    const c = parseFormula(a.formula)
+    if (c.C !== a.n || c.H !== 2 * a.n + 2) problems.push(`${a.formula}: не алкан`)
+  }
+  for (const x of ORGANIC) {
+    const c = parseFormula(x.formula)
+    const hc = Object.keys(c).length === 2
+    if (x.klass === 'алкены' && (!hc || c.H !== 2 * c.C)) problems.push(`${x.formula}: не алкен`)
+    if (x.klass === 'алкины' && (!hc || c.H !== 2 * c.C - 2)) problems.push(`${x.formula}: не алкин`)
+  }
+
+  // Уравнения: сбалансированы, коэффициенты наименьшие и помещаются в счётчик (до 9)
+  for (const e of [...EQUATIONS, ...COMBUSTION]) {
+    if (Math.max(...e.coefs) > 9) problems.push(`${e.left.join(' + ')}: коэффициент больше 9`)
     if (e.coefs.length !== e.left.length + e.right.length) problems.push(`${e.left.join('+')}: число коэффициентов`)
     else if (!isBalanced(e.left, e.right, e.coefs)) {
       problems.push(`Не сбалансировано: ${e.left.join(' + ')} → ${e.right.join(' + ')} ${JSON.stringify([sideCounts(e.left, e.coefs), e.coefs])}`)

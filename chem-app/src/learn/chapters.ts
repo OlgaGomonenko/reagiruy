@@ -4,6 +4,9 @@ import { collectUnique } from './random'
 import * as g from './generators/elements'
 import * as f from './generators/formulas'
 import * as r from './generators/reactions'
+import * as k from './generators/classes'
+import * as sol from './generators/solutions'
+import * as o from './generators/organic'
 
 const chapter1: Chapter = {
   id: 'elements',
@@ -281,14 +284,253 @@ const chapter3: Chapter = {
   ],
 }
 
-/** Следующие главы плана: показываются на карте, но пока закрыты */
-const upcoming: Chapter[] = [
-  { id: 'classes', title: 'Классы веществ', subtitle: 'Оксиды, кислоты, основания, соли', accent: 'green', lessons: [], comingSoon: true },
-  { id: 'solutions', title: 'Растворы и pH', subtitle: 'Среда раствора и индикаторы', accent: 'cyan', lessons: [], comingSoon: true },
-  { id: 'organic', title: 'Органическая химия', subtitle: 'Углеводороды и функциональные группы', accent: 'flame', lessons: [], comingSoon: true },
-]
+const chapter4: Chapter = {
+  id: 'classes',
+  title: 'Классы веществ',
+  subtitle: 'Оксиды, кислоты, основания, соли',
+  accent: 'green',
+  lessons: [
+    {
+      id: 'oxides',
+      code: 'CaO',
+      title: 'Оксиды',
+      size: 8,
+      theory: {
+        title: 'Оксиды',
+        paragraphs: [
+          '**Оксиды** — сложные вещества из двух элементов, один из которых кислород со степенью окисления −2.',
+          '**Основные оксиды** образуют металлы: Na2O, CaO, CuO. Им соответствуют основания.',
+          '**Кислотные оксиды** образуют неметаллы: CO2, SO3, P2O5. Им соответствуют кислоты: SO3 — H2SO4.',
+          'Название: «оксид» + элемент в родительном падеже + валентность, если она переменная: оксид железа(III).',
+        ],
+        examples: [
+          { big: 'CaO', caption: 'основный' },
+          { big: 'SO3', caption: 'кислотный' },
+          { big: 'P2O5', caption: 'кислотный' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => k.oxideType(), () => k.oxideName(), () => k.klassOf('оксид')], n),
+    },
+    {
+      id: 'acids',
+      code: 'HNO3',
+      title: 'Кислоты',
+      size: 8,
+      theory: {
+        title: 'Кислоты',
+        paragraphs: [
+          '**Кислоты** — сложные вещества из атомов водорода, способных замещаться на металл, и **кислотного остатка**.',
+          'Заряд кислотного остатка равен числу атомов водорода: H2SO4 → SO4^2-, H3PO4 → PO4^3-.',
+          'По числу атомов водорода кислоты бывают **одноосновные** (HCl), **двухосновные** (H2SO4) и **трёхосновные** (H3PO4).',
+          'Бывают **кислородсодержащие** (HNO3) и **бескислородные** (HCl, H2S).',
+        ],
+        examples: [
+          { big: 'HCl', caption: 'соляная' },
+          { big: 'H2SO4', caption: 'серная' },
+          { big: 'H3PO4', caption: 'фосфорная' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => k.acidName(), () => k.acidBasicity(), () => k.acidResidue(), () => k.acidOxygen()], n),
+    },
+    {
+      id: 'bases',
+      code: 'OH',
+      title: 'Основания',
+      size: 8,
+      theory: {
+        title: 'Основания',
+        paragraphs: [
+          '**Основания** — сложные вещества из атома металла и одной или нескольких **гидроксогрупп** OH.',
+          'Число групп OH равно валентности металла: NaOH, Ba(OH)2, Fe(OH)3.',
+          'Растворимые в воде основания называют **щелочами**: NaOH, KOH, Ba(OH)2. Остальные нерастворимые: Cu(OH)2, Fe(OH)3.',
+        ],
+        examples: [
+          { big: 'NaOH', caption: 'щёлочь' },
+          { big: 'Ba(OH)2', caption: 'щёлочь' },
+          { big: 'Cu(OH)2', caption: 'нерастворимое' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => k.baseType(), () => k.baseName(), () => k.klassOf('основание')], n),
+    },
+    {
+      id: 'salts-names',
+      code: 'NaCl',
+      title: 'Соли',
+      size: 8,
+      theory: {
+        title: 'Соли',
+        paragraphs: [
+          '**Соли** — сложные вещества из атомов металла (или иона аммония NH4^+) и кислотного остатка.',
+          'Название соли: название остатка + металл в родительном падеже: Cl — **хлорид**, NO3 — **нитрат**, SO4 — **сульфат**, CO3 — **карбонат**, PO4 — **фосфат**, S — **сульфид**.',
+          'Если валентность металла переменная, её указывают: FeCl3 — хлорид железа(III).',
+        ],
+        examples: [
+          { big: 'NaCl', caption: 'хлорид натрия' },
+          { big: 'CaCO3', caption: 'карбонат кальция' },
+          { big: 'CuSO4', caption: 'сульфат меди(II)' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => k.saltName(), () => k.saltName(), () => k.anionByName()], n),
+    },
+    {
+      id: 'classify',
+      code: 'ABC',
+      title: 'Определи класс',
+      size: 8,
+      theory: {
+        title: 'Как узнать класс по формуле',
+        paragraphs: [
+          'Два элемента, один из них O — **оксид**.',
+          'Начинается с H, дальше кислотный остаток — **кислота**.',
+          'Металл и группы OH — **основание**.',
+          'Металл (или NH4) и кислотный остаток — **соль**.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => k.klassOf(), () => k.findKlass()], n),
+    },
+  ],
+}
 
-export const CHAPTERS: Chapter[] = [chapter1, chapter2, chapter3, ...upcoming]
+const chapter5: Chapter = {
+  id: 'solutions',
+  title: 'Растворы и pH',
+  subtitle: 'Среда раствора, индикаторы, массовая доля',
+  accent: 'cyan',
+  lessons: [
+    {
+      id: 'ph-scale',
+      code: '7',
+      title: 'Шкала pH',
+      size: 8,
+      theory: {
+        title: 'Водородный показатель',
+        paragraphs: [
+          '**pH** показывает, кислая среда у раствора или щелочная. Шкала идёт от 0 до 14.',
+          'pH < 7 — среда **кислая**, pH = 7 — **нейтральная**, pH > 7 — **щелочная**.',
+          'Чем дальше pH от 7, тем сильнее выражена среда: у соляной кислоты pH около 1, у раствора NaOH — около 13.',
+        ],
+        examples: [
+          { big: '2', caption: 'лимонный сок' },
+          { big: '7', caption: 'чистая вода' },
+          { big: '10', caption: 'мыльный раствор' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => sol.mediumByPh(), () => sol.substanceMedium(), () => sol.substanceMedium()], n),
+    },
+    {
+      id: 'indicators',
+      code: 'pH',
+      title: 'Индикаторы',
+      size: 8,
+      theory: {
+        title: 'Индикаторы',
+        paragraphs: [
+          '**Индикаторы** меняют цвет в зависимости от среды раствора.',
+          '**Лакмус**: в кислой среде красный, в нейтральной фиолетовый, в щелочной синий.',
+          '**Фенолфталеин**: в кислой и нейтральной бесцветный, в щелочной малиновый.',
+          '**Метилоранж**: в кислой среде красный, в щелочной жёлтый.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => sol.mediumByIndicator(), () => sol.mediumByIndicator(), () => sol.indicatorColor()], n),
+    },
+    {
+      id: 'solution-medium',
+      code: 'H+',
+      title: 'Кислоты и щёлочи в растворе',
+      size: 6,
+      theory: {
+        title: 'Откуда берётся среда',
+        paragraphs: [
+          'Кислоты в растворе дают ионы водорода H^+ — среда **кислая**.',
+          'Щёлочи дают гидроксид-ионы OH^- — среда **щелочная**.',
+          'Соли сильной кислоты и щёлочи (NaCl, KNO3, Na2SO4) среду не меняют — она **нейтральная**.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => sol.solutionMedium()], n),
+    },
+    {
+      id: 'solute-fraction',
+      code: 'ω%',
+      title: 'Массовая доля в растворе',
+      size: 6,
+      theory: {
+        title: 'Массовая доля растворённого вещества',
+        paragraphs: [
+          '**Массовая доля** ω показывает, какую часть массы раствора составляет растворённое вещество.',
+          'ω = m(вещества) : m(раствора) · 100%. Масса раствора — это вещество плюс вода.',
+          'Пример: 20 г соли в 180 г воды. m(раствора) = 200 г, ω = 20 : 200 · 100% = 10%.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => sol.soluteFraction(), () => sol.soluteMass()], n),
+    },
+  ],
+}
+
+const chapter6: Chapter = {
+  id: 'organic',
+  title: 'Органическая химия',
+  subtitle: 'Углеводороды, спирты, кислоты, горение',
+  accent: 'flame',
+  lessons: [
+    {
+      id: 'alkanes',
+      code: 'CH4',
+      title: 'Алканы',
+      size: 8,
+      theory: {
+        title: 'Гомологический ряд алканов',
+        paragraphs: [
+          '**Алканы** — углеводороды, в которых все связи одинарные. Общая формула CₙH₂ₙ₊₂.',
+          'Соседние алканы отличаются на группу CH2 — это **гомологический ряд**.',
+          'Названия: метан, этан, пропан, бутан, а дальше по греческим числительным: пентан (5), гексан (6), гептан (7), октан (8), нонан (9), декан (10).',
+        ],
+        examples: [
+          { big: 'CH4', caption: 'метан' },
+          { big: 'C2H6', caption: 'этан' },
+          { big: 'C3H8', caption: 'пропан' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => o.alkaneName(), () => o.alkaneFormula(), () => o.alkaneHydrogens()], n),
+    },
+    {
+      id: 'organic-classes',
+      code: 'C=C',
+      title: 'Классы органических веществ',
+      size: 8,
+      theory: {
+        title: 'Классы органических веществ',
+        paragraphs: [
+          '**Алканы** CₙH₂ₙ₊₂ — только одинарные связи. **Алкены** CₙH₂ₙ — одна двойная связь. **Алкины** CₙH₂ₙ₋₂ — одна тройная.',
+          '**Спирты** содержат группу −OH: этанол C2H5OH.',
+          '**Карбоновые кислоты** содержат группу −COOH: уксусная кислота CH3COOH.',
+        ],
+        examples: [
+          { big: 'C2H4', caption: 'этилен' },
+          { big: 'C2H5OH', caption: 'этанол' },
+          { big: 'CH3COOH', caption: 'уксусная' },
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => o.organicClass(), () => o.organicClass(), () => o.generalFormula()], n),
+    },
+    {
+      id: 'combustion',
+      code: 'CO2',
+      title: 'Горение',
+      size: 6,
+      theory: {
+        title: 'Горение органических веществ',
+        paragraphs: [
+          'При полном сгорании веществ из углерода и водорода образуются **углекислый газ CO2 и вода H2O**.',
+          'Уравнивают по порядку: сначала углерод, потом водород, **кислород в последнюю очередь**.',
+          'Если кислорода справа нечётное число атомов, удвой все коэффициенты: 2C2H6 + 7O2 → 4CO2 + 6H2O.',
+        ],
+      },
+      makeQuestions: (n) => collectUnique([() => o.balanceCombustion(), () => o.balanceCombustion(), () => o.combustionProducts()], n),
+    },
+  ],
+}
+
+export const CHAPTERS: Chapter[] = [chapter1, chapter2, chapter3, chapter4, chapter5, chapter6]
 
 export function findLesson(chapterId: string, lessonId: string) {
   const chapter = CHAPTERS.find((c) => c.id === chapterId)

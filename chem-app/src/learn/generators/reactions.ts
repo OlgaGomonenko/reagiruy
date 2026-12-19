@@ -72,9 +72,9 @@ const TYPE_HINT: Record<ReactionType, string> = {
   обмена: 'два сложных вещества обмениваются составными частями: AB + CD → AD + CB',
 }
 
-const key = (e: Equation) => [...e.left, '=', ...e.right].join('+')
+const key = (e: Pick<Equation, 'left' | 'right'>) => [...e.left, '=', ...e.right].join('+')
 
-function balance(pool: Equation[], tag: string): BalanceQuestion {
+export function balance(pool: Pick<Equation, 'left' | 'right' | 'coefs'>[], tag: string): BalanceQuestion {
   const e = pick(pool)
   return {
     kind: 'balance', id: `balance-${key(e)}`, tag,
