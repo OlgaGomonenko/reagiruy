@@ -19,6 +19,28 @@ export interface LessonRecord {
   /** Лучшая точность, 0..1 */
   best: number
   times: number
+  /** Урок засчитан тестом пропуска главы, а не пройден */
+  skipped?: boolean
+}
+
+/** Результат входного или итогового теста для апробации */
+export interface CheckResult {
+  kind: 'pre' | 'post'
+  day: string
+  correct: number
+  total: number
+  seconds: number
+  /** По главам: [верно, всего] */
+  byChapter: Record<string, [number, number]>
+}
+
+/** Данные для апробации; всё анонимно: случайный код участника и, по желанию, класс */
+export interface Study {
+  participant: string
+  group: string
+  checks: CheckResult[]
+  /** Оценки утверждений анкеты 1..5 и комментарий */
+  survey: { day: string; answers: number[]; comment: string } | null
 }
 
 export interface Progress {
@@ -28,6 +50,14 @@ export interface Progress {
   today: { day: string; xp: number }
   dailyGoal: number
   mistakes: Mistake[]
+  /** Сколько разных дней ученик занимался */
+  activeDays: number
+  study: Study
+}
+
+function newParticipant(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(4))
+  return 'R-' + Array.from(bytes, (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 6).toUpperCase()
 }
 
 const DEFAULT: Progress = {
@@ -37,6 +67,8 @@ const DEFAULT: Progress = {
   today: { day: '', xp: 0 },
   dailyGoal: 30,
   mistakes: [],
+  activeDays: 0,
+  study: { participant: '', group: '', checks: [], survey: null },
 }
 
 /** Сегодняшняя дата по местному времени в формате ГГГГ-ММ-ДД */
@@ -57,13 +89,21 @@ function load(): Progress {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return DEFAULT
     const parsed = JSON.parse(raw) as Partial<Progress>
-    return { ...DEFAULT, ...parsed }
+    return { ...DEFAULT, ...parsed, study: { ...DEFAULT.study, ...parsed.study } }
   } catch {
     return DEFAULT
   }
 }
 
 let state: Progress = load()
+if (!state.study.participant) {
+  state = { ...state, study: { ...state.study, participant: newParticipant() } }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Без хранилища код участника будет новым при каждой загрузке
+  }
+}
 const listeners = new Set<() => void>()
 
 function save(next: Progress) {
@@ -122,6 +162,7 @@ export function finishSession(opts: { key: string | null; accuracy: number; xp: 
     xp: p.xp + opts.xp,
     lessons,
     streak: { count: streakCount, lastDay: today },
+    activeDays: p.activeDays + (p.streak.lastDay === today ? 0 : 1),
     today: { day: today, xp: (p.today.day === today ? p.today.xp : 0) + opts.xp },
   })
 }
@@ -147,6 +188,28 @@ export function reviewAnswer(questionId: string, correct: boolean) {
   save({ ...state, mistakes })
 }
 
+/** Тест пропуска главы сдан: непройденные уроки главы засчитываются */
+export function skipLessons(keys: string[], accuracy: number) {
+  const lessons = { ...state.lessons }
+  for (const k of keys) if (!lessons[k]) lessons[k] = { best: accuracy, times: 0, skipped: true }
+  save({ ...state, lessons })
+}
+
+export function saveCheck(result: CheckResult) {
+  // Хранится последний результат каждого вида
+  const checks = [...state.study.checks.filter((c) => c.kind !== result.kind), result]
+  save({ ...state, study: { ...state.study, checks } })
+}
+
+export function saveSurvey(answers: number[], comment: string) {
+  save({ ...state, study: { ...state.study, survey: { day: todayKey(), answers, comment } } })
+}
+
+export function setStudyGroup(group: string) {
+  save({ ...state, study: { ...state.study, group } })
+}
+
 export function resetProgress() {
-  save(DEFAULT)
+  // Код участника сохраняется, чтобы не путать результаты одного ученика
+  save({ ...DEFAULT, study: { ...DEFAULT.study, participant: state.study.participant } })
 }

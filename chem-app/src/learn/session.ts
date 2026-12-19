@@ -28,9 +28,11 @@ export function checkInput(value: string, answers: string[], numeric = false): {
 interface SessionOptions {
   /** Вызывается один раз на задание — при первой попытке */
   onFirstAttempt: (q: Question, correct: boolean) => void
+  /** Повторять ошибки в конце набора; в тестах — нет */
+  retry?: boolean
 }
 
-export function useSession(initial: Question[], { onFirstAttempt }: SessionOptions) {
+export function useSession(initial: Question[], { onFirstAttempt, retry = true }: SessionOptions) {
   const [queue, setQueue] = useState<Question[]>(initial)
   const [pos, setPos] = useState(0)
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({})
@@ -48,7 +50,7 @@ export function useSession(initial: Question[], { onFirstAttempt }: SessionOptio
       onFirstAttempt(current, correct)
     }
     // Пары собираются до конца в любом случае, поэтому не повторяются
-    if (correct || current.kind === 'match') setSolved((s) => s + 1)
+    if (correct || current.kind === 'match' || !retry) setSolved((s) => s + 1)
     else setQueue((prev) => [...prev, reshuffle(current)])
   }
 

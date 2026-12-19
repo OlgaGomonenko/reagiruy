@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import type { Question, TheoryCard } from '../../types'
@@ -22,14 +22,26 @@ import Flask from '../PhModule/Flask'
 
 const PRAISE = ['Отлично!', 'Верно!', 'Так держать!', 'Химически точно!', 'В точку!']
 
+/** Итог теста, который считает страница теста */
+export interface TestOutcome {
+  title: string
+  praise: string
+  xp: number
+  success: boolean
+}
+
 interface LessonRunnerProps {
-  mode: 'lesson' | 'review'
+  mode: 'lesson' | 'review' | 'test'
   questions: Question[]
   theory?: TheoryCard
   /** Ключ урока для прогресса; для повторения — null */
   progressKey: string | null
   /** Урок уже проходили раньше — опыта меньше */
   isRepeat?: boolean
+  /** Тест без разбора: после ответа сразу следующее задание (входной и итоговый тесты) */
+  hideAnswers?: boolean
+  /** Для mode="test": ответы с первой попытки по id задания → итог */
+  onTestFinish?: (answers: Record<string, boolean>, seconds: number) => TestOutcome
   onExit: () => void
 }
 
@@ -37,10 +49,13 @@ interface Result {
   xp: number
   accuracy: number
   seconds: number
+  title: string
+  praise?: string
+  success: boolean
 }
 
 /** Экран урока: теория → задания с разбором → итог */
-export default function LessonRunner({ mode, questions, theory, progressKey, isRepeat = false, onExit }: LessonRunnerProps) {
+export default function LessonRunner({ mode, questions, theory, progressKey, isRepeat = false, hideAnswers = false, onTestFinish, onExit }: LessonRunnerProps) {
   const progress = useProgress()
   const [phase, setPhase] = useState<'theory' | 'quiz' | 'done'>(theory ? 'theory' : 'quiz')
   const [startedAt] = useState(() => Date.now())
@@ -53,8 +68,13 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
   const [confirmExit, setConfirmExit] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
 
+  // Ответы с первой попытки — синхронно, чтобы итог теста видел и последний ответ
+  const answers = useRef<Record<string, boolean>>({})
+
   const session = useSession(questions, {
+    retry: mode !== 'test',
     onFirstAttempt: (q, correct) => {
+      answers.current[q.id] = correct
       if (mode === 'review') reviewAnswer(q.id, correct)
       else if (!correct) recordMistake(q)
     },
@@ -64,6 +84,12 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
   const curCoefs = coefs ?? (q?.kind === 'balance' ? Array<number>(q.left.length + q.right.length).fill(1) : [])
 
   function showResult(correct: boolean, wrongText: string, explain: string, title?: string) {
+    if (hideAnswers) {
+      // Без разбора: ответ записан, сразу дальше
+      session.answer(correct)
+      next()
+      return
+    }
     if (!correct) navigator.vibrate?.(80)
     setFeedback({
       correct,
@@ -99,11 +125,20 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
 
   function next() {
     if (session.isLast) {
-      const accuracy = session.accuracy
-      const xp =
-        mode === 'review' ? Math.max(2, session.correctFirst * 2) : isRepeat ? 5 : 10 + (accuracy === 1 ? 5 : 0)
-      finishSession({ key: progressKey, accuracy, xp })
-      setResult({ xp, accuracy, seconds: Math.round((Date.now() - startedAt) / 1000) })
+      const seconds = Math.round((Date.now() - startedAt) / 1000)
+      if (mode === 'test' && onTestFinish) {
+        const correct = Object.values(answers.current).filter(Boolean).length
+        const accuracy = questions.length ? correct / questions.length : 0
+        const outcome = onTestFinish({ ...answers.current }, seconds)
+        finishSession({ key: null, accuracy, xp: outcome.xp })
+        setResult({ xp: outcome.xp, accuracy, seconds, title: outcome.title, praise: outcome.praise, success: outcome.success })
+      } else {
+        const accuracy = session.accuracy
+        const xp =
+          mode === 'review' ? Math.max(2, session.correctFirst * 2) : isRepeat ? 5 : 10 + (accuracy === 1 ? 5 : 0)
+        finishSession({ key: progressKey, accuracy, xp })
+        setResult({ xp, accuracy, seconds, title: mode === 'review' ? 'Повторение завершено!' : 'Урок пройден!', success: true })
+      }
       setPhase('done')
     }
     setFeedback(null)
@@ -148,7 +183,9 @@ export default function LessonRunner({ mode, questions, theory, progressKey, isR
     return (
       <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col px-4">
         <CompleteView
-          title={mode === 'review' ? 'Повторение завершено!' : 'Урок пройден!'}
+          title={result.title}
+          praise={result.praise}
+          celebrate={result.success}
           xp={result.xp}
           accuracy={result.accuracy}
           seconds={result.seconds}

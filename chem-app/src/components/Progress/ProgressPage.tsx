@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { BookOpen, Flame, Target, Zap } from 'lucide-react'
+import { BookOpen, ChevronRight, FlaskConical, Flame, Target, Zap } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { CHAPTERS, lessonKey } from '../../learn/chapters'
 import { activeStreak, resetProgress, todayXp, useProgress } from '../../learn/progress'
@@ -27,7 +28,9 @@ export default function ProgressPage() {
   const streak = activeStreak(progress)
   const xpToday = todayXp(progress)
   const records = Object.values(progress.lessons)
-  const avg = records.length ? Math.round((records.reduce((s, r) => s + r.best, 0) / records.length) * 100) : 0
+  // Уроки, засчитанные тестом пропуска, в среднюю точность не входят
+  const studied = records.filter((r) => !r.skipped)
+  const avg = studied.length ? Math.round((studied.reduce((s, r) => s + r.best, 0) / studied.length) * 100) : 0
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
@@ -54,6 +57,17 @@ export default function ProgressPage() {
           </p>
         </div>
       </section>
+
+      <Link to="/study" className="glass flex items-center gap-4 rounded-3xl p-5 transition-colors hover:bg-white/[0.06]">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lab-cyan/15 text-lab-cyan-light">
+          <FlaskConical size={22} />
+        </span>
+        <div className="flex-1">
+          <h2 className="font-display font-bold">Апробация</h2>
+          <p className="text-sm text-lab-text-muted">Входной и итоговый тест, анкета — помоги проверить тренажёр</p>
+        </div>
+        <ChevronRight size={20} className="text-lab-text-muted" />
+      </Link>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-display font-bold">Главы</h2>

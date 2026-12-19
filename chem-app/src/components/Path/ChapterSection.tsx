@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Crown, Lock } from 'lucide-react'
+import { Check, Crown, FastForward, Lock } from 'lucide-react'
 import type { Chapter } from '../../types'
 import type { Progress } from '../../learn/progress'
 import { lessonKey } from '../../learn/chapters'
@@ -69,7 +69,20 @@ export default function ChapterSection({ chapter, number, progress, unlocked }: 
 
   return (
     <section className="flex flex-col items-center gap-8">
-      {header}
+      <div className="flex w-full flex-col gap-3">
+        {header}
+        {doneCount < chapter.lessons.length && (
+          // Тема уже знакома — можно сдать тест и засчитать главу целиком
+          <button
+            type="button"
+            onClick={() => navigate(`/test/${chapter.id}`)}
+            className="group flex items-center gap-3 self-end rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-left text-sm font-bold text-lab-text-muted shadow-[0_3px_0_0_rgb(255_255_255/0.06)] transition-[transform,box-shadow,color] hover:text-lab-text active:translate-y-0.5 active:shadow-none"
+          >
+            <FastForward size={16} style={{ color: accent.main }} />
+            Уже знаю тему — тест
+          </button>
+        )}
+      </div>
 
       {openId && <div className="fixed inset-0 z-20" onClick={() => setOpenId(null)} />}
 

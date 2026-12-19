@@ -8,6 +8,10 @@ import { plural } from '../../learn/plural'
 
 interface CompleteViewProps {
   title: string
+  /** Своя подпись вместо похвалы по точности */
+  praise?: string
+  /** Конфетти и радостный Пробирчикус; false — спокойный итог (тест не сдан) */
+  celebrate?: boolean
   xp: number
   accuracy: number
   seconds: number
@@ -35,16 +39,16 @@ function StatTile({ icon: Icon, label, value, color, delay }: { icon: LucideIcon
 }
 
 /** Итог урока: Пробирчикус радуется, конфетти, XP, точность, время */
-export default function CompleteView({ title, xp, accuracy, seconds, streak, onContinue }: CompleteViewProps) {
+export default function CompleteView({ title, praise: customPraise, celebrate = true, xp, accuracy, seconds, streak, onContinue }: CompleteViewProps) {
   const pct = Math.round(accuracy * 100)
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-  const praise = pct === 100 ? 'Без единой ошибки — химически безупречно!' : pct >= 75 ? 'Отличный результат!' : 'Ошибки уже ждут в «Повторении» — так они запомнятся.'
+  const praise = customPraise ?? (pct === 100 ? 'Без единой ошибки — химически безупречно!' : pct >= 75 ? 'Отличный результат!' : 'Ошибки уже ждут в «Повторении» — так они запомнятся.')
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 py-8 text-center">
-      <Confetti />
+      {celebrate && <Confetti />}
       <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 14 }}>
-        <Mascot mood="hello" floating className="h-48 w-48 sm:h-56 sm:w-56" />
+        <Mascot mood={celebrate ? 'hello' : 'think'} floating className="h-48 w-48 sm:h-56 sm:w-56" />
       </motion.div>
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-3xl font-bold text-brand">{title}</h1>
