@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#0b0a14"/>
+
+  <!-- Колба Пробирчикуса -->
+  <path d="M204 96 H308 V236 L378 380 C392 412 368 442 330 442 H182 C144 442 120 412 134 380 L204 236 Z"
+        fill="rgba(231,229,240,0.08)" stroke="#c084fc" stroke-width="16" stroke-linejoin="round"/>
+  <rect x="196" y="80" width="120" height="34" rx="12" fill="none" stroke="#c084fc" stroke-width="16"/>
+
+  <path d="M158 388 C168 356 184 316 204 268 L308 268 C328 316 344 356 354 388 C364 416 344 436 314 436 H198 C168 436 148 416 158 388 Z"
+        fill="url(#g)"/>
+
+  <circle cx="222" cy="348" r="10" fill="#0b0a14"/>
+  <circle cx="226" cy="342" r="3.5" fill="#e7e5f0"/>
+  <circle cx="292" cy="348" r="10" fill="#0b0a14"/>
+  <circle cx="296" cy="342" r="3.5" fill="#e7e5f0"/>
+  <path d="M232 380 Q257 398 282 380" stroke="#0b0a14" stroke-width="8" stroke-linecap="round" fill="none"/>
+</svg>

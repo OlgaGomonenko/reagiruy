@@ -1,0 +1,6 @@
+# Резервные архивы проекта
+*.zip
+
+# Локальные файлы Claude Code
+.claude/*.lock
+.claude/settings.local.json

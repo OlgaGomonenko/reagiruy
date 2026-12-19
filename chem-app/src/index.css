@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+/* Дизайн-система проекта: тёмная лабораторная эстетика */
+@theme {
+  --color-lab-bg: #0b0a14;
+  --color-lab-surface: #14121f;
+  --color-lab-surface-2: #1c1930;
+  --color-lab-border: #2c2745;
+
+  --color-lab-text: #e7e5f0;
+  --color-lab-text-muted: #9b96b3;
+
+  --color-lab-violet: #a855f7;
+  --color-lab-violet-light: #c084fc;
+  --color-lab-cyan: #22d3ee;
+  --color-lab-cyan-light: #67e8f9;
+  --color-lab-green: #34d399;
+  --color-lab-green-light: #6ee7b7;
+
+  --color-lab-acid: #f87171;
+  --color-lab-neutral: #94a3b8;
+  --color-lab-base: #60a5fa;
+
+  --font-sans:
+    'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-lab-bg);
+  color: var(--color-lab-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Тонкий скроллбар в лабораторном стиле */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-lab-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-lab-border);
+  border-radius: 4px;
+}
